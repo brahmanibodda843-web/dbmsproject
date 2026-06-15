@@ -1,0 +1,62 @@
+package klu.Onboarding.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import klu.Onboarding.model.Topic;
+import klu.Onboarding.repository.TopicRepository;
+
+@RestController
+@RequestMapping("/topics")
+@CrossOrigin
+public class TopicController {
+
+    @Autowired
+    private TopicRepository repo;
+
+    // TEST API
+    @GetMapping("/test")
+    public String test() {
+        return "Topic Controller Working";
+    }
+
+    // ADD TOPIC
+    @PostMapping
+    public Topic addTopic(@RequestBody Topic topic) {
+        return repo.save(topic);
+    }
+
+    // GET ALL TOPICS
+    @GetMapping
+    public List<Topic> getTopics() {
+        return repo.findAll();
+    }
+
+    // GET TOPIC BY ID
+    @GetMapping("/{id}")
+    public Topic getTopicById(@PathVariable Long id) {
+        return repo.findById(id).orElse(null);
+    }
+
+    // DELETE TOPIC
+    @DeleteMapping("/{id}")
+    public String deleteTopic(@PathVariable Long id) {
+        repo.deleteById(id);
+        return "Topic deleted successfully";
+             
+    }
+    
+    
+    
+    @GetMapping("/role/{role}")
+    public List<Topic> getByRole(@PathVariable String role) {
+
+        if (role.equals("Java Developer")) {
+            return repo.findAll(); // later filter if needed
+        }
+
+        return repo.findAll();
+    }
+}

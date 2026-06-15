@@ -1,0 +1,49 @@
+package klu.Onboarding.controller;
+
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import klu.Onboarding.model.User;
+import klu.Onboarding.repository.UserRepository;
+
+@RestController
+@RequestMapping("/users")
+@CrossOrigin
+public class UserController {
+
+    @Autowired
+    private UserRepository repo;
+
+    @PostMapping("/login")
+    public User login(@RequestBody User user) {
+        User dbUser = repo.findByEmail(user.getEmail());
+        if (dbUser != null && dbUser.getPassword().equals(user.getPassword())) {
+            return dbUser; // Returns the full user object (id, name, role) to the frontend
+        }
+        return null;
+    }
+
+    @PostMapping("/register")
+    public User register(@RequestBody User user) {
+        if (user.getRole() == null || user.getRole().trim().isEmpty()) {
+            user.setRole("USER");
+        }
+        return repo.save(user);
+    }
+
+    @GetMapping
+    public List<User> getUsers() { 
+        return repo.findAll(); 
+    }
+
+    @GetMapping("/{id}")
+    public User getUserById(@PathVariable Long id) { 
+        return repo.findById(id).orElse(null); 
+    }
+
+    @DeleteMapping("/{id}")
+    public String deleteUser(@PathVariable Long id) {
+        repo.deleteById(id);
+        return "User deleted successfully";
+    }
+}
